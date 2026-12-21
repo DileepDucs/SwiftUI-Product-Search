@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ProductSearchView: View {
     
+    // Keep the same model when SwiftUI redraws the screen.
     @StateObject private var viewModel = ProductViewModel()
     
     var body: some View {
@@ -17,24 +18,46 @@ struct ProductSearchView: View {
                 
                 searchBar
                 
-                List(viewModel.searchItems) { product in
-                    NavigationLink {
-                        ProductDeatilView(product: product)
-                    } label: {
-                        SearchCell(product: product)
-                    }
-                }
-                .listStyle(.plain)
-                
+                searchContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle("Search Items")
             .navigationBarTitleDisplayMode(.inline)
+            // Restart the search whenever the text changes.
             .task(id: viewModel.searchText) {
                 await viewModel.searchQuery()
             }
         }
     }
     
+    // Choose the content below the search bar.
+    @ViewBuilder
+    private var searchContent: some View {
+        switch viewModel.state {
+        case .idle:
+            Text("Enter at least 3 characters to search.")
+                .foregroundStyle(.secondary)
+        case .loading:
+            ProgressView("Searching…")
+        case .empty:
+            ContentUnavailableView("No products found", systemImage: "magnifyingglass",
+                                   description: Text("Try another product name."))
+        case .failed(let message):
+            ContentUnavailableView("Search failed", systemImage: "exclamationmark.triangle",
+                                   description: Text(message))
+        case .results(let products):
+            List(products) { product in
+                // Open the selected product without fetching it again.
+                NavigationLink {
+                    ProductDetailView(product: product)
+                } label: {
+                    SearchCell(product: product)
+                }
+            }
+            .listStyle(.plain)
+        }
+    }
+
     private var searchBar: some View {
         HStack(spacing: 10) {
             
@@ -46,6 +69,7 @@ struct ProductSearchView: View {
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
             
+            // Show the clear button only while the field has text.
             if !viewModel.searchText.isEmpty {
                 Button {
                     viewModel.searchText = ""
@@ -53,6 +77,7 @@ struct ProductSearchView: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityLabel("Clear search")
             }
         }
         .padding(.horizontal, 12)

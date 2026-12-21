@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+// Open the product search screen at launch.
 @main
 struct Search_Autocomplete_AppApp: App {
     var body: some Scene {

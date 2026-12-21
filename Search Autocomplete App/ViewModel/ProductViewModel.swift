@@ -1,39 +1,55 @@
-//
-//  SearchViewModel.swift
-//  Search Autocomplete App
-//
-//  Created by Dileep Jaiswal on 20/12/26.
-//
-
 import Foundation
 import Combine
 
 @MainActor
 final class ProductViewModel: ObservableObject {
-    
-    @Published var searchText = ""
-    @Published var errorMessage: String?
-    @Published var isLoading = true
-    @Published private(set) var searchItems: [Product] = []
-    
-    private let productService = ProductService()
-    
-    
-    func searchQuery() async {
-        let search = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        searchItems = []
-        guard search.count >= 3 else { return }
-        isLoading = true
-        errorMessage = nil
-        do {
-            let result = try await productService.searchProducts(query: search)
-            guard !Task.isCancelled else { return }
-            searchItems = result
-        } catch {
-            guard !Task.isCancelled else { return }
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
+    // The screen displays one search state at a time.
+    enum State {
+        case idle, loading, empty
+        case results([Product])
+        case failed(String)
     }
-    
+
+    // The search field writes directly to this value.
+    @Published var searchText = ""
+    @Published private(set) var state: State = .idle
+
+    private let service: any ProductSearching
+    private let debounce: Duration
+
+    // Use the live service when the app creates the model.
+    convenience init() {
+        self.init(service: ProductService())
+    }
+
+    init(service: any ProductSearching, debounce: Duration = .milliseconds(300)) {
+        self.service = service
+        self.debounce = debounce
+    }
+
+    // SwiftUI cancels the previous task when the search text changes.
+    func searchQuery() async {
+        // Ignore surrounding whitespace when counting characters.
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Short queries clear previous results and errors.
+        guard query.count >= 3 else {
+            state = .idle
+            return
+        }
+
+        state = .loading
+        do {
+            // Wait for typing to pause before sending a request.
+            try await Task.sleep(for: debounce)
+            try Task.checkCancellation()
+            let products = try await service.searchProducts(query: query)
+            try Task.checkCancellation()
+            // Distinguish no matches from a failed request.
+            state = products.isEmpty ? .empty : .results(products)
+        } catch {
+            // A superseded search should never display an error.
+            guard !Task.isCancelled else { return }
+            state = .failed(error.localizedDescription)
+        }
+    }
 }

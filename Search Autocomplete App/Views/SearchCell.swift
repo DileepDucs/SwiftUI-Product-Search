@@ -7,8 +7,9 @@
 
 import SwiftUI
 
+// Show a thumbnail, title, and price for each match.
 struct SearchCell: View {
-    var product: Product
+    let product: Product
     var body: some View {
         
         HStack(spacing: 4) {
@@ -18,18 +19,16 @@ struct SearchCell: View {
                 Text(product.title)
                     .bold()
                     .lineLimit(1).truncationMode(.tail)
-                Text("$\(product.price)")
+                Text(product.price, format: .currency(code: "USD"))
                     .foregroundColor(.blue)
             }
             Spacer()
-        }
-        .overlay(alignment: .bottom) {
-            Divider()
         }
     }
     
     private var productImage: some View {
         
+        // Show progress while the image downloads.
         AsyncImage(url: URL(string: product.imageUrl)) { phase in
             switch phase {
             case .empty:
@@ -40,6 +39,7 @@ struct SearchCell: View {
                     .resizable()
                     .scaledToFit()
                 
+            // Use a placeholder if the image cannot load.
             case .failure:
                 Image(systemName: "photo")
                     .foregroundStyle(.secondary)

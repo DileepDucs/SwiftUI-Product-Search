@@ -1,5 +1,5 @@
 //
-//  ProductDeatilView.swift
+//  ProductDetailView.swift
 //  Search Autocomplete App
 //
 //  Created by Dileep Jaiswal on 21/12/26.
@@ -7,9 +7,10 @@
 
 import SwiftUI
 
-struct ProductDeatilView: View {
+// Display the product passed from the results list.
+struct ProductDetailView: View {
     
-    var product: Product
+    let product: Product
     
     var body: some View {
         ScrollView {
@@ -46,6 +47,7 @@ struct ProductDeatilView: View {
     }
     
     private var productImage: some View {
+        // Show progress while the image downloads.
         AsyncImage(url: URL(string: product.imageUrl)) { phase in
             switch phase {
             case .empty:
@@ -54,6 +56,7 @@ struct ProductDeatilView: View {
                 image
                     .resizable()
                     .scaledToFit()
+            // Use a placeholder if the image cannot load.
             case .failure:
                 Image(systemName: "photo")
                     .foregroundStyle(.secondary)
@@ -68,5 +71,5 @@ struct ProductDeatilView: View {
 }
 
 #Preview {
-    ProductDeatilView(product: Product(id: 1, imageUrl: "", title: "", description: "", price: 2.5))
+    ProductDetailView(product: Product(id: 1, imageUrl: "", title: "", description: "", price: 2.5))
 }
