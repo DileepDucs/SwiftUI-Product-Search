@@ -11,7 +11,7 @@ import SwiftUI
 struct Search_Autocomplete_AppApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ProductSearchView()
         }
     }
 }
