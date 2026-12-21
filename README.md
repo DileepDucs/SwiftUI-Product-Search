@@ -1,10 +1,16 @@
 # SwiftUI Product Search
 
-Search the [DummyJSON product catalog](https://dummyjson.com/products) and tap a result to see its image, USD price, and description.
+SwiftUI Product Search is an iOS app that searches the [DummyJSON product catalog](https://dummyjson.com/products) as you type. Browse matching products by thumbnail, name, and price, then tap a result to see a larger image and the full description.
 
 | Search results | Product details | [Watch the demo (MP4)](docs/media/demo.mp4) |
 | :---: | :---: | :---: |
 | <img src="docs/media/search.png" width="230" alt="Search results for apple"> | <img src="docs/media/details.png" width="230" alt="MacBook Pro price and description"> | [<img src="docs/media/demo.gif" width="230" alt="Animated preview of the app">](docs/media/demo.mp4) |
+
+## Try a search
+
+Type **apple** to see the results shown above. Search starts after three characters, so you don’t need to press Return. Tap **Apple MacBook Pro** to see its details, then go back and tap **×** to clear the search.
+
+The app shows a progress indicator while searching. If the list is empty, a message tells you whether no products matched or the search failed.
 
 ## Run locally
 
@@ -12,13 +18,15 @@ Open `Search Autocomplete App.xcodeproj` in Xcode, select an iOS 26.5 or newer s
 
 ## How search works
 
+The app uses **SwiftUI** and the **Model–View–ViewModel (MVVM)** pattern. The view displays the current search state, the view model manages timing and results, and a separate service handles network requests.
+
 1. `ProductSearchView` starts a SwiftUI task whenever the text changes. SwiftUI cancels the previous task.
 2. `ProductViewModel` trims whitespace and waits for at least three characters. A 300 ms pause keeps rapid typing from sending a request for every keystroke.
-3. `ProductService` sends the query to `/products/search?q=…`, checks the HTTP status, and decodes the response.
+3. `ProductService` uses `URLSession` and `async/await` to request `/products/search?q=…`. It checks the HTTP status and uses `JSONDecoder` to turn the response into `Product` values.
 4. The view shows results, an empty message, or an error. Clearing the field restores the search prompt.
 
 ## Check the behavior
 
-In Xcode’s Test navigator, run `ProductSearchTests`. The tests use a stub service and work offline.
+In Xcode’s Test navigator, run `ProductSearchTests`. These XCTest tests use a stub service to check query length, empty results, error recovery, and cancellation without an internet connection.
 
 For a quick manual check, type **phone**, tap a result, return to search, and clear the field. Try **zzzzzzzz** to check the no-results message.
