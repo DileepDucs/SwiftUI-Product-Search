@@ -2,6 +2,10 @@
 
 Search the [DummyJSON product catalog](https://dummyjson.com/products) and tap a result to see its image, USD price, and description.
 
+| Search results | Product details | [Watch the demo (MP4)](docs/media/demo.mp4) |
+| :---: | :---: | :---: |
+| <img src="docs/media/search.png" width="230" alt="Search results for apple"> | <img src="docs/media/details.png" width="230" alt="MacBook Pro price and description"> | [<img src="docs/media/demo.gif" width="230" alt="Animated preview of the app">](docs/media/demo.mp4) |
+
 ## Run locally
 
 Open `Search Autocomplete App.xcodeproj` in Xcode, select an iOS 26.5 or newer simulator, and press **⌘R**. Live searches and images require internet access. No API key is needed.
