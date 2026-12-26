@@ -34,6 +34,7 @@ real-world examples and interview questions.
 | # | Topic | Key Concepts |
 |---|---|---|
 | 01 | [Protocols](docs/learning/01-protocols.md) | Abstraction, Loose Coupling, Dependency Injection, Testability, SOLID |
+| 02 | [Dependency Injection](docs/learning/02-dependency-injection.md) | Initializer, Property and Method Injection, DI vs DIP |
 
 ## Check the behavior
 
