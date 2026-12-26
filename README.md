@@ -25,6 +25,16 @@ The app uses **SwiftUI** and the **Model–View–ViewModel (MVVM)** pattern. Th
 3. `ProductService` uses `URLSession` and `async/await` to request `/products/search?q=…`. It checks the HTTP status and uses `JSONDecoder` to turn the response into `Product` values.
 4. The view shows results, an empty message, or an error. Clearing the field restores the search prompt.
 
+## 📚 Learning Notes
+
+This project also serves as a practical learning resource
+for understanding Swift and SwiftUI concepts through
+real-world examples and interview questions.
+
+| # | Topic | Key Concepts |
+|---|---|---|
+| 01 | [Protocols](docs/learning/01-protocols.md) | Abstraction, Loose Coupling, Dependency Injection, Testability, SOLID |
+
 ## Check the behavior
 
 In Xcode’s Test navigator, run `ProductSearchTests`. These XCTest tests use a stub service to check query length, empty results, error recovery, and cancellation without an internet connection.
