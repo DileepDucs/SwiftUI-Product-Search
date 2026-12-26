@@ -35,6 +35,7 @@ real-world examples and interview questions.
 |---|---|---|
 | 01 | [Protocols](docs/learning/01-protocols.md) | Abstraction, Loose Coupling, Dependency Injection, Testability, SOLID |
 | 02 | [Dependency Injection](docs/learning/02-dependency-injection.md) | Initializer, Property and Method Injection, DI vs DIP |
+| 03 | [MVVM Architecture](docs/learning/03-mvvm.md) | Separation of Concerns, Data Flow, State Management, Testability |
 
 ## Check the behavior
 
